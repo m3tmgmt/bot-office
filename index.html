@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PLEMYA Bot Office</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0f;
+      color: #e0e0e0;
+      font-family: 'Courier New', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: #12121a;
+      border-bottom: 1px solid #2a2a3e;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .top-bar .title {
+      font-weight: bold;
+      color: #a78bfa;
+      font-size: 14px;
+    }
+    .top-bar .stats {
+      display: flex;
+      gap: 20px;
+    }
+    .top-bar .stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-bar .stat-value {
+      font-weight: bold;
+      color: #fff;
+    }
+    .top-bar .stat-label {
+      color: #888;
+      font-size: 11px;
+    }
+    .top-bar .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .top-bar .status-dot.online { background: #4ade80; }
+    .top-bar .status-dot.offline { background: #ef4444; }
+
+    /* Game Container */
+    #game-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+    }
+    #game-container canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Event Log */
+    .event-log {
+      height: 180px;
+      overflow-y: auto;
+      background: #12121a;
+      border-top: 1px solid #2a2a3e;
+      padding: 8px 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .event-log-title {
+      color: #888;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .event-entry {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px solid #1a1a28;
+    }
+    .event-badge {
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 5px;
+      border-radius: 3px;
+      min-width: 40px;
+      text-align: center;
+    }
+    .event-badge.llm { background: #3b82f6; color: #fff; }
+    .event-badge.tool { background: #8b5cf6; color: #fff; }
+    .event-badge.err { background: #ef4444; color: #fff; }
+    .event-badge.start { background: #f59e0b; color: #000; }
+    .event-badge.done { background: #22c55e; color: #000; }
+    .event-bot { color: #a78bfa; min-width: 90px; }
+    .event-desc { color: #ccc; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .event-time { color: #666; font-size: 11px; min-width: 60px; text-align: right; }
+
+    /* Bot Popup */
+    .bot-popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .bot-popup-overlay.active { display: flex; }
+    .bot-popup {
+      background: #1a1a2e;
+      border: 1px solid #3a3a5e;
+      border-radius: 8px;
+      padding: 20px;
+      min-width: 300px;
+      max-width: 400px;
+    }
+    .bot-popup h3 {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bot-popup .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .bot-popup .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #2a2a3e;
+    }
+    .bot-popup .stat-row:last-child { border-bottom: none; }
+    .bot-popup .close-btn {
+      margin-top: 12px;
+      background: #3a3a5e;
+      border: none;
+      color: #e0e0e0;
+      padding: 6px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .bot-popup .close-btn:hover { background: #4a4a6e; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #3a3a5e; border-radius: 3px; }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      .top-bar { flex-direction: column; gap: 4px; padding: 6px 10px; }
+      .top-bar .stats { gap: 12px; font-size: 11px; }
+      .event-log { height: 140px; }
+    }
+  </style>
+  <script type="module" crossorigin src="/bot-office/assets/index-Qxeqv2g4.js"></script>
+  <link rel="modulepreload" crossorigin href="/bot-office/assets/phaser-0YPJO2g1.js">
+</head>
+<body>
+  <div class="top-bar" id="top-bar">
+    <span class="title">PLEMYA Bot Office</span>
+    <div class="stats">
+      <div class="stat">
+        <span class="status-dot online" id="status-dot"></span>
+        <span class="stat-label">Status</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="stat-tokens">0</span>
+        <span class="stat-label">tokens</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="stat-active">0</span>
+        <span class="stat-label">active</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="stat-errors">0</span>
+        <span class="stat-label">errors</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-container"></div>
+
+  <div class="event-log" id="event-log">
+    <div class="event-log-title">Event Log</div>
+    <div id="event-entries"></div>
+  </div>
+
+  <div class="bot-popup-overlay" id="popup-overlay">
+    <div class="bot-popup" id="popup-content"></div>
+  </div>
+
+</body>
+</html>
